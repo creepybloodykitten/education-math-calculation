@@ -42,7 +42,7 @@ using SolverFn = double (*)(std::vector<double>& u, std::vector<double>& v,
 // Начальные и граничные условия 
 inline void init_grid(std::vector<double>& u, std::vector<double>& v, int N, double init_val) {
     const std::size_t total = static_cast<std::size_t>(N) * N;
-    u.assign(total, 0.0);
+    u.assign(total, 0.0); // размер вектора и заполнение нулями
     v.assign(total, 0.0);
 
     const std::size_t bottom = static_cast<std::size_t>(N - 1) * N;
@@ -277,7 +277,7 @@ inline RunResult run_experiment(const Config& cfg, SolverFn solver,
     for (int r = 0; r < cfg.runs; ++r) {
         std::cout << "  Run " << (r + 1) << ": " << times_ms[r] << " ms\n";
     }
-    
+
     std::cout << "  Mean (trimmed): " << res.mean_ms << " ms";
     if (res.max_err >= 0.0) {
         std::cout << ", max_err_vs_seq=" << std::scientific << std::setprecision(6) << res.max_err;
