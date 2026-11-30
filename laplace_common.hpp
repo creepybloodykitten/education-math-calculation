@@ -158,6 +158,7 @@ inline double trimmed_mean(std::vector<double> times)
 }
 
 
+// добавление строки в csv файл
 inline void append_csv(const Config& cfg, const RunResult& res) 
 {
     const std::string csv_name = "results.csv";
@@ -242,7 +243,7 @@ inline RunResult run_experiment(const Config& cfg, SolverFn solver,
         }
 
         auto t0 = std::chrono::steady_clock::now();
-        res.final_diff = solver(u, v, cfg, res.iters);
+        res.final_diff = solver(u, v, cfg, res.iters); //запуск вычислений
         auto t1 = std::chrono::steady_clock::now();
 
         double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
@@ -251,12 +252,14 @@ inline RunResult run_experiment(const Config& cfg, SolverFn solver,
 
     if (!is_root) return res;
 
-    res.mean_ms = trimmed_mean(times_ms);
+    res.mean_ms = trimmed_mean(times_ms); // среднее время
 
     if (cfg.save_final_bmp) 
     {
         save_bmp(u, cfg.N, cfg.init_val, "final_" + std::to_string(cfg.N) + ".bmp");
     }
+
+    //сравнение с эталонном
     if (ref_grid != nullptr && !ref_grid->empty()) 
     {
         res.max_err = compare_grids(u, *ref_grid);
@@ -274,6 +277,7 @@ inline RunResult run_experiment(const Config& cfg, SolverFn solver,
     for (int r = 0; r < cfg.runs; ++r) {
         std::cout << "  Run " << (r + 1) << ": " << times_ms[r] << " ms\n";
     }
+    
     std::cout << "  Mean (trimmed): " << res.mean_ms << " ms";
     if (res.max_err >= 0.0) {
         std::cout << ", max_err_vs_seq=" << std::scientific << std::setprecision(6) << res.max_err;
